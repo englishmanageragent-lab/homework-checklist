@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作業檢查表 · Homework Checking List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, friendly staff platform, same family as the A Plus 英語部 portal.
+   IDEA: a platform card for setting up the paper checking list, with a live sheet preview.
+   PICTURE: the A4 sheet preview inside a white card, a round coral character peeking from its corner.
+   COLOUR and TYPE: cream ground, white cards with blush lines, plum ink and buttons, coral / mustard / lavender pills; Plus Jakarta Sans + Noto Sans TC.
+   LAYOUT: top bar, greeting header and class pills, form card left, preview card right; stacks on phones. */
+:root{color-scheme:light dark;--cream:light-dark(#FFF6F3,#1c1722);--paper:light-dark(#FFFBF9,#231d2b);--card:light-dark(#fff,#2a2333);--line:light-dark(#F3DCD6,#3e3449);--plum:light-dark(#4A4060,#d9cfee);--on-plum:light-dark(#fff,#2a2333);--plum-soft:light-dark(#EEEAF3,#352d42);--mustard:#F7CE74;--mustard-ink:light-dark(#6B4A00,#f7d68e);--mustard-soft:light-dark(#FDF1D4,#3b3220);--sage-ink:light-dark(#4A3470,#cdbcf0);--sage-soft:light-dark(#EFE8F6,#342b44);--brand:#EC837F;--brand-ink:light-dark(#963A36,#ffb3ad);--brand-soft:light-dark(#FEC9C1,#4a2e31);--fg:light-dark(#2E2438,#f2ecf4);--muted:light-dark(#6A5D69,#b9adbb);--faint:light-dark(#978993,#8a7f8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--fg);font:15px/1.6 "Plus Jakarta Sans","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 70%,transparent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.logo i{width:34px;height:34px;border-radius:11px;background:var(--brand);display:grid;place-items:center}
+.logo i svg{width:20px;height:20px}
+.st{font-size:13px;font-weight:600;background:var(--brand-soft);color:var(--brand-ink);padding:5px 14px;border-radius:999px;white-space:nowrap}
+.hero{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 0}
+.hero .d{font-size:14px;color:var(--muted)}
+.hero h1{margin:2px 0 2px;font-size:clamp(30px,4vw,36px);line-height:1.15;font-weight:600;letter-spacing:-.01em}
+.hero p{margin:0;font-size:14px;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:18px 0 0;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%}
+.tabs button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:0;background:none;font-weight:600;font-size:14px;white-space:nowrap}
+.tabs button small{font-weight:500;opacity:.75;margin-left:6px;font-size:12.5px}
+.tabs button[aria-current=true]{background:var(--brand);color:#2E2438}
+.tabs .add{color:var(--muted);border:1.5px dashed var(--line)}
+</style>
+<header>
+  <div class="bar">
+    <span class="logo"><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 6.5" fill="none" stroke="#2E2438" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>作業檢查表</span>
+    <span style="display:flex;gap:8px;align-items:center"><a class="btn" href="https://aplus-english-perf.web.app/" style="display:inline-flex;align-items:center;text-decoration:none;min-height:36px;padding:0 14px;color:inherit">← 回平台</a><span class="st" id="st">載入中…</span></span>
+  </div>
+  <div class="hero">
+    <div class="d" id="today"></div>
+    <h1>Homework Checking List</h1>
+    <p>設定班級和作業，下載 PDF 印出來手寫打勾。</p>
+    <nav class="tabs" id="tabs" aria-label="班級"></nav>
+  </div>
+</header>
+
+<style>
+.main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 56px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 24px 26px;position:relative;overflow:hidden}
+.form{display:grid;gap:14px}
+.form h3{margin:8px 0 -4px;font-size:16px;font-weight:700}
+.form h3:first-of-type{margin-top:0}
+.form h3 small{display:block;font-size:12.5px;font-weight:500;color:var(--faint);margin-bottom:2px}
+.ex{background:var(--mustard-soft);color:var(--mustard-ink);border-radius:14px;padding:10px 14px;font-size:13.5px}
+.ex b{display:inline-block;background:var(--mustard);color:#6B4A00;border-radius:999px;padding:1px 10px;font-size:12px;margin-right:6px}
+.form label{display:grid;gap:5px;font-size:13px;font-weight:500;color:var(--muted)}
+.form input,.form textarea,.form select{font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%}
+.form input:focus,.form textarea:focus,.form select:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
+.form textarea{min-height:240px;line-height:1.65;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.lv{position:relative}.lv span{position:absolute;left:12px;bottom:11px;font-size:16px;color:var(--fg);font-weight:600;pointer-events:none}.lv input{padding-left:60px}
+.chk{display:flex!important;align-items:center;gap:10px;color:var(--fg)!important;font-size:14px!important}
+.chk input{width:20px!important;min-height:0!important;height:20px;accent-color:var(--plum)}
+.hint,.hint2{font-size:12.5px;color:var(--faint);margin:-6px 0 0}
+.hint2{margin:0}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}
+.btn.pri{background:var(--plum);border-color:var(--plum);color:var(--on-plum)}
+.btn:disabled{opacity:.5;cursor:default}
+.del{color:var(--brand-ink);justify-self:start;margin-top:4px}
+.hwf{border:0;padding:0;margin:0;display:grid;gap:10px}
+.hwl{display:grid;gap:8px}
+.hwl:empty::before{content:"還沒有作業，按下面的按鈕新增。";font-size:13.5px;color:var(--faint);padding:14px;border:1.5px dashed var(--line);border-radius:14px;text-align:center}
+.hr{display:grid;grid-template-columns:100px minmax(0,1fr) 84px;grid-template-areas:"n n x" "c d d" "t t m";gap:6px;padding:10px;border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+.hr select{grid-area:c;font-weight:700;font-size:14px;padding:0 8px;border:0}
+.hr .d{grid-area:d}.hr .t{grid-area:t;min-height:40px!important}
+.hr .x{grid-area:x;justify-self:end}.hr .mv{grid-area:m;display:flex;gap:4px;justify-content:end}
+.hr .x{width:34px;min-height:34px!important;height:34px}
+.hr .x,.hr .mv button{width:40px;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;padding:0;color:var(--muted)}
+.hr .n{grid-area:n;font-size:12px;color:var(--faint);align-self:center}
+.hr select{background:var(--plum-soft);color:var(--plum)}
+.hr.c-apo select{background:var(--sage-soft);color:var(--sage-ink)}.hr.c-hhh select{background:var(--mustard-soft);color:var(--mustard-ink)}.hr.c-lhw select{background:var(--brand-soft);color:var(--brand-ink)}
+.qa{display:flex;flex-wrap:wrap;gap:6px}
+.qa button{min-height:38px;border:0;border-radius:999px;padding:0 14px;font-size:13.5px;font-weight:700;background:var(--plum-soft);color:var(--plum)}
+.qa [data-addhw="A.P.O."]{background:var(--sage-soft);color:var(--sage-ink)}.qa [data-addhw="H.H.H."]{background:var(--mustard-soft);color:var(--mustard-ink)}.qa [data-addhw="LHW"]{background:var(--brand-soft);color:var(--brand-ink)}
+.rl{display:grid;gap:8px}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:6px;padding:10px;border-radius:14px;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--line)}
+.rr:nth-child(1){border-left-color:#2e7d6b}.rr:nth-child(2){border-left-color:var(--mustard)}.rr:nth-child(3){border-left-color:var(--brand)}.rr:nth-child(4){border-left-color:#B9A6DC}
+.rr input{min-height:40px!important;font-size:15px!important}.rr .rt{font-weight:700}
+.rr button{grid-row:1;grid-column:2;width:34px;height:34px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);padding:0}
+.rr .rd{grid-column:1/-1}
+.pv{cursor:zoom-in}
+.zb{position:absolute;right:10px;bottom:10px;z-index:2;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--plum);color:var(--on-plum);font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(46,36,56,.25)}
+.zoom{position:fixed;inset:0;z-index:50;background:#2E2438;display:flex;flex-direction:column}
+.zoom[hidden]{display:none}
+.zt{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px max(3vw,12px);color:#fff;flex-wrap:wrap}
+.zt b{font-size:15px}
+.zt .g{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.zt button{min-height:40px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:14px}
+.zt button[aria-pressed=true]{background:#fff;color:#2E2438}
+.zt .cl{background:#EC837F;border-color:#EC837F;color:#2E2438}
+.zs{flex:1;overflow:auto;padding:0 max(3vw,12px) 24px}
+.zs canvas{display:block;margin:0 auto;background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.gate{position:fixed;inset:0;z-index:60;background:var(--cream);display:grid;place-items:center;padding:20px}.gate[hidden]{display:none}.gate .card{max-width:440px;text-align:center}.gate h2{margin:0 0 8px;font-size:22px}.gate p{color:var(--muted);margin:0 0 18px}.gate a{display:inline-flex;align-items:center;text-decoration:none}
+.prev{position:sticky;top:16px;display:grid;gap:14px;padding-bottom:30px}
+.prev h3{margin:0;font-size:16px;font-weight:700}
+.prev h3 small{display:block;font-size:12.5px;font-weight:500;color:var(--faint);margin-bottom:2px}
+.pv{background:#fff;border-radius:10px;border:1px solid var(--line);aspect-ratio:297/210;position:relative;z-index:1}
+.pv canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:10px}
+.pg{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);z-index:1}
+.pg:empty{display:none}
+.pg button{min-height:34px;min-width:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.pg button[aria-current=true]{background:var(--plum);border-color:var(--plum);color:var(--on-plum)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;z-index:1}
+.msg{font-size:13px;color:var(--muted);position:relative;z-index:1;margin:0;max-width:70%}
+.blob{position:absolute;border-radius:50%;z-index:0;pointer-events:none}
+.blob::before,.blob::after{content:"";position:absolute;width:12%;height:12%;border-radius:50%;background:#2E2438;top:30%}
+.blob::before{left:30%}.blob::after{left:54%}
+.b1{width:120px;height:120px;right:-26px;bottom:-46px;background:var(--brand)}
+.b2{width:84px;height:84px;right:-20px;bottom:-34px;background:var(--mustard)}
+@media(max-width:880px){.main{grid-template-columns:minmax(0,1fr)}.prev{position:relative;top:0;order:-1}}
+@media(max-width:600px){.card{padding:20px 16px 22px;border-radius:18px}.tabs{border-radius:16px}.msg{max-width:100%}}
+</style>
+<div class="gate" id="gate" hidden><div class="card"><h2>請先登入</h2><p>用 A Plus 英語部的帳號登入，班級和名單就會存起來，所有老師共用。</p><div style="display:grid;gap:10px;justify-items:center"><a class="btn pri" id="goP" href="/" hidden>前往平台登入 →</a><button type="button" class="btn pri" id="loginB">用 Google 帳號登入</button><button type="button" class="btn" id="localB">先不登入，只存在這台電腦</button></div><p id="gmsg" style="margin:14px 0 0;font-size:13px"></p></div></div>
+<main class="main">
+  <form class="card form" id="form" autocomplete="off">
+    <span class="blob b2" aria-hidden="true"></span>
+    <div class="ex" id="ex"></div>
+    <h3><small>Step 1</small>班級資料</h3>
+    <label>班級名稱<input id="f-name" maxlength="30" placeholder="例如：FAA / 國際背包客"></label>
+    <div class="two">
+      <label>班級代號<input id="f-code" maxlength="30" placeholder="例如：FAA"></label>
+      <label class="lv">級別<span>Level</span><input id="f-level" maxlength="12" placeholder="例如 2"></label>
+    </div>
+    <label>老師名字<input id="f-teacher" maxlength="30" placeholder="例如 Teacher Amy"></label>
+    <h3><small>Step 2</small>這個班的作業</h3>
+    <fieldset class="hwf">
+      <legend class="hint2" style="position:absolute;left:-9999px">這個班的作業</legend>
+      <div class="hwl" id="hwl"></div>
+      <div class="qa"><button type="button" data-addhw="A.P.O.">+ A.P.O.</button><button type="button" data-addhw="H.H.H.">+ H.H.H.</button><button type="button" data-addhw="LHW">+ LHW</button><button type="button" data-addhw="">+ 其他</button></div>
+      <p class="hint2">類別後面可以自己加細項，例如 L1Ch.1 Voc.。日期可以先空著，印出來再手寫。沒用到的欄位會印成空白欄。</p>
+    </fieldset>
+    <h3><small>Step 3</small>學生名單</h3>
+    <label>一行一位：中文姓名 英文名字<textarea id="f-list" spellcheck="false" placeholder="王小明 Amy&#10;李小華 Ben"></textarea></label>
+    <p class="hint" id="cnt"></p>
+    <h3><small>Step 4</small>列印設定</h3>
+    <div class="two">
+      <label>每頁作業欄數<input id="f-cols" type="number" min="4" max="16" inputmode="numeric"></label>
+      <label>名單後多留幾列<input id="f-extra" type="number" min="0" max="30" inputmode="numeric"></label>
+    </div>
+    <label>列印風格<select id="f-style"><option value="color">柔和彩色</option><option value="bw">黑白（影印用）</option></select></label>
+    <label class="chk"><input type="checkbox" id="f-sample"> 第一列印 Sample 示範（✓ ○ D 假 的寫法）</label>
+    <label class="chk"><input type="checkbox" id="f-legend"> 表格下方印記號說明</label>
+    <h3><small>Step 5</small>Homework Rules</h3>
+    <label class="chk"><input type="checkbox" id="f-rules"> 表格下方印 Homework Rules</label>
+    <div class="rl" id="rl"></div>
+    <div class="qa"><button type="button" id="addRule">+ 新增規則</button><button type="button" id="resetRule">恢復預設三條</button></div>
+    <p class="hint2">最多 4 條，印在表格最下方，一條一個區塊。</p>
+    <button type="button" class="btn del" id="delCls">刪除這個班級</button>
+  </form>
+  <section class="card prev" aria-label="列印預覽">
+    <h3><small>A4 橫式 · 印出來的樣子</small>列印預覽</h3>
+    <div class="pv" id="pvbox"><canvas id="cv" role="img" aria-label="A4 橫式列印預覽"></canvas><button type="button" class="zb" id="zoomB">⤢ 放大預覽</button></div>
+    <div class="pg" id="pg"></div>
+    <div class="acts">
+      <button class="btn pri" id="pdf1">下載這一班 PDF →</button>
+      <button class="btn" id="pdfAll">下載全部班級 PDF</button>
+      <button class="btn" id="printB">直接列印</button>
+    </div>
+    <p class="msg" id="msg">一班一頁；作業比欄位多時會自動接到下一頁。打開 PDF 後用「列印」印出即可。</p>
+    <span class="blob b1" aria-hidden="true"></span>
+  </section>
+</main>
+<div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="放大預覽">
+  <div class="zt"><b id="zti">列印預覽</b><div class="g" id="zg"><button type="button" data-z="1" aria-pressed="true">符合寬度</button><button type="button" data-z="1.5" aria-pressed="false">150%</button><button type="button" data-z="2" aria-pressed="false">200%</button><span id="zpg"></span><button type="button" class="cl" id="zclose">關閉 ✕</button></div></div>
+  <div class="zs" id="zs"><canvas id="zc" role="img" aria-label="放大的列印預覽"></canvas></div>
+</div>
+<script type="module">
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+let S = { classes: [] };
+let mode = 'wait', user = null, fdb = null, F = null;
+const pending = new Set(); let saveTimer = null;
+let curId = LS.get('hwp-cur');
+const cls = () => S.classes.find(c => c.id === curId) || S.classes[0];
+const uid = () => 'c' + Math.random().toString(36).slice(2, 8);
+const RULES = () => [{ t: '第 1 次未交', d: '一項扣 5 分' }, { t: '連續第 2 次', d: '警告：下次會聯繫家長' }, { t: '連續第 3 次', d: '立即傳訊息或打電話給家長' }];
+const blank = () => ({ id: uid(), owner: user ? user.email : '', name: '', code: '', teacher: '', level: '', cols: 10, extra: 20, legend: true, showRules: true, sample: true, style: 'color', example: false, students: [], hw: [], rules: JSON.parse(JSON.stringify(cls() ? cls().rules : RULES())) });
+const label = c => c.code || c.name || '未命名班級';
+const CATS = ['A.P.O.', 'H.H.H.', 'LHW'];
+const catCls = k => ({ 'A.P.O.': 'c-apo', 'H.H.H.': 'c-hhh', 'LHW': 'c-lhw' })[k] || '';
+const md = d => { if (!d) return ''; const [, m, dd] = d.split('-'); return (+m) + '/' + (+dd); };
+const perPage = c => Math.max(4, Math.min(16, +c.cols || 10));
+const pages = c => Math.max(1, Math.ceil((c.hw || []).length / perPage(c)));
+let pv = 0;
+function norm(k){
+  k.hw = k.hw || []; k.name = k.name || ''; k.students = k.students || []; k.code = k.code || ''; k.teacher = k.teacher || ''; k.level = k.level || '';
+  if (!Array.isArray(k.rules)) { k.showRules = k.rules !== false; k.rules = RULES(); }
+  if (k.sample === undefined) k.sample = true;
+  if (k.legend === undefined) k.legend = true;
+  if (k.showRules === undefined) k.showRules = true;
+  if (!k.style) k.style = 'color';
+  if (!k.cols) k.cols = 10; if (k.extra === undefined) k.extra = 2;
+  return k;
+}
+const EXAMPLE = () => norm({ id: 'example', example: true, name: '', code: 'FAA', teacher: 'Teacher', level: '2', cols: 10, extra: 2, legend: true, showRules: true, sample: true, style: 'color',
+  students: [{"zh": "王小明", "en": "Amy"}, {"zh": "李小華", "en": "Ben"}, {"zh": "陳大文", "en": "Cathy"}, {"zh": "林美美", "en": "David"}, {"zh": "張家豪", "en": "Emma"}, {"zh": "黃怡君", "en": "Frank"}, {"zh": "吳志明", "en": "Grace"}, {"zh": "劉雅婷", "en": "Henry"}, {"zh": "蔡宗翰", "en": "Ivy"}, {"zh": "楊佳穎", "en": "Jack"}, {"zh": "許建宏", "en": "Kelly"}, {"zh": "鄭雅涵", "en": "Leo"}],
+  hw: [{ id: 'h1', cat: 'A.P.O.', detail: 'L1Ch.1 Voc.', date: '' }, { id: 'h2', cat: 'H.H.H.', detail: 'L2Ch.3 Workbook p.12–15 + 訂正', date: '' }, { id: 'h3', cat: 'LHW', detail: '', date: '' }], rules: RULES() });
+
+function parse(text){
+  const out = [];
+  for (const line of text.split(/\r?\n/)) {
+    const tk = line.trim().split(/\t+|\s+/).filter(Boolean); if (!tk.length) continue;
+    if (/^\d+\.?$/.test(tk[0])) tk.shift();
+    const zh = [], en = [];
+    for (const t of tk) (/[㐀-鿿぀-ヿ]/.test(t) && !en.length ? zh : en).push(t);
+    out.push({ zh: zh.join(' '), en: en.join(' ') });
+  }
+  return out;
+}
+
+/* ---------- drawing the printed sheet (units: mm on A4 landscape) ---------- */
+const FONT = '"Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+function wrap(ctx, text, maxW, maxLines){
+  const lines = []; let cur = '';
+  const parts = String(text).split(/(\s+)/).filter(s => s.length);
+  const push = () => { if (cur.trim()) lines.push(cur.trim()); cur = ''; };
+  for (const p of parts) {
+    if (ctx.measureText(cur + p).width <= maxW) { cur += p; continue; }
+    if (/^\s+$/.test(p)) { push(); continue; }
+    if (cur.trim()) push();
+    if (ctx.measureText(p).width <= maxW) { cur = p; continue; }
+    for (const ch of p) { if (ctx.measureText(cur + ch).width > maxW && cur) push(); cur += ch; }
+  }
+  push();
+  if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/.$/, '…'); }
+  return lines;
+}
+function rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function mark(ctx, X, kind, cx, cy, s, col){
+  const blue = col ? '#2343a8' : '#555', red = col ? '#c4223a' : '#555';
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = X(0.35);
+  if (kind === 'y') { ctx.strokeStyle = blue; ctx.beginPath(); ctx.moveTo(X(cx - s*.45), X(cy)); ctx.lineTo(X(cx - s*.1), X(cy + s*.35)); ctx.lineTo(X(cx + s*.5), X(cy - s*.4)); ctx.stroke(); }
+  if (kind === 'n' || kind === 'd') { ctx.strokeStyle = red; ctx.beginPath(); ctx.ellipse(X(cx), X(cy), X(s*.75), X(s*.45), -0.06, 0, 7); ctx.stroke(); }
+  if (kind === 'd') { ctx.fillStyle = blue; ctx.font = `700 ${X(s*.62)}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('D', X(cx), X(cy + s*.03)); }
+  if (kind === 'l') { ctx.fillStyle = red; ctx.font = `700 ${X(s*.62)}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('假', X(cx), X(cy + s*.03)); }
+  ctx.restore();
+}
+const CATCOL = { 'A.P.O.': ['#EFE8F6', '#4A3470'], 'H.H.H.': ['#FDF1D4', '#6B4A00'], 'LHW': ['#FEC9C1', '#963A36'] };
+function drawSheet(ctx, W, c, page = 0){
+  const k = W / 297, X = v => v * k, col = c.style !== 'bw';
+  const INK = '#2E2438', LINE = col ? '#6A5D69' : '#333', SOFT = col ? '#F6F2F8' : '#f1f1f1', ZEB = col ? '#FCFAFB' : '#fafafa';
+  const f = (mm, w = 400) => ctx.font = `${w} ${X(mm)}px ${FONT}`;
+  ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, 210 * k); ctx.textBaseline = 'middle';
+  const L = 10, R = 287, T = 21;
+  // title
+  const np = pages(c);
+  if (col) { ctx.fillStyle = '#EC837F'; rr(ctx, X(L), X(8.2), X(6.4), X(6.4), X(1.8)); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = X(0.5); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X(L + 1.7), X(11.5)); ctx.lineTo(X(L + 2.9), X(12.7)); ctx.lineTo(X(L + 4.8), X(10.1)); ctx.stroke(); }
+  const tx = col ? L + 8.6 : L;
+  ctx.fillStyle = INK; ctx.textAlign = 'left'; f(5.4, 700);
+  const head = [c.code, c.name].filter(Boolean).join('  ');
+  ctx.fillText(head || '＿＿＿＿', X(tx), X(11.6));
+  let hx = tx + ctx.measureText(head || '＿＿＿＿').width / k + 3;
+  f(4, 500); ctx.fillStyle = '#6A5D69'; ctx.fillText(`Homework Checking List${np > 1 ? `（${page + 1}/${np}）` : ''}`, X(hx), X(11.9));
+  // info pills on the right
+  ctx.textAlign = 'center'; f(3.4, 600);
+  let px = R;
+  for (const t of [`Level ${c.level || '＿＿'}`, `老師 ${c.teacher || '＿＿＿＿'}`]) {
+    const w = ctx.measureText(t).width / k + 6; px -= w;
+    ctx.fillStyle = col ? '#F6F2F8' : '#fff'; ctx.strokeStyle = col ? '#D9CDE3' : '#999'; ctx.lineWidth = X(0.25);
+    rr(ctx, X(px), X(8.6), X(w), X(6.2), X(3.1)); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.fillText(t, X(px + w / 2), X(11.8)); px -= 2;
+  }
+  // geometry
+  const n = perPage(c), hw = (c.hw || []).slice(page * n, page * n + n);
+  const fixed = [9, 24, 26], note = 28;
+  const colW = (R - L - fixed.reduce((a, b) => a + b) - note) / n;
+  const xs = [L]; for (const w of fixed) xs.push(xs.at(-1) + w);
+  for (let i = 0; i < n; i++) xs.push(xs.at(-1) + colW);
+  xs.push(R);
+  const showRules = c.showRules && (c.rules || []).length, footer = (showRules || c.legend) ? 19 : 0;
+  const headH = 31, split = 24, bottom = 210 - 7 - footer;
+  const sample = !!c.sample;
+  const rows = Math.max(1, c.students.length + Math.max(0, +c.extra || 0)) + (sample ? 1 : 0);
+  const rh = Math.min(9.5, (bottom - T - headH) / rows);
+  const tB = T + headH + rh * rows, H0 = T + headH;
+  // fills
+  ctx.fillStyle = SOFT; ctx.fillRect(X(L), X(T), X(R - L), X(headH));
+  for (let r = 0; r < rows; r++) if ((r - (sample ? 1 : 0)) % 2 === 1) { ctx.fillStyle = ZEB; ctx.fillRect(X(L), X(H0 + r * rh), X(R - L), X(rh)); }
+  if (sample) { ctx.fillStyle = col ? '#FFF7E3' : '#f4f4f4'; ctx.fillRect(X(L), X(H0), X(R - L), X(rh)); }
+  hw.forEach((h, i) => { const cc = CATCOL[h.cat]; if (col && cc) { ctx.fillStyle = cc[0]; ctx.globalAlpha = .45; ctx.fillRect(X(xs[3 + i]), X(T), X(colW), X(split)); ctx.globalAlpha = 1; } });
+  // grid lines
+  ctx.strokeStyle = LINE; ctx.lineWidth = Math.max(1, X(0.16)); ctx.beginPath();
+  for (const x of xs.slice(1, -1)) { ctx.moveTo(X(x), X(T)); ctx.lineTo(X(x), X(tB)); }
+  for (let r = 1; r < rows; r++) { const y = H0 + r * rh; ctx.moveTo(X(L), X(y)); ctx.lineTo(X(R), X(y)); }
+  ctx.moveTo(X(xs[3]), X(T + split)); ctx.lineTo(X(xs[3 + n]), X(T + split));
+  ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.2, X(0.4)); ctx.beginPath();
+  ctx.moveTo(X(L), X(H0)); ctx.lineTo(X(R), X(H0));
+  if (sample) { ctx.moveTo(X(L), X(H0 + rh)); ctx.lineTo(X(R), X(H0 + rh)); }
+  for (const x of [xs[3], xs[3 + n]]) { ctx.moveTo(X(x), X(T)); ctx.lineTo(X(x), X(tB)); }
+  ctx.stroke();
+  ctx.lineWidth = Math.max(1.5, X(0.55)); rr(ctx, X(L), X(T), X(R - L), X(tB - T), X(2.2)); ctx.stroke();
+  // header labels
+  ctx.fillStyle = INK; f(3.5, 700); ctx.textAlign = 'center';
+  const hy = T + headH / 2;
+  ctx.fillText('No.', X((xs[0] + xs[1]) / 2), X(hy));
+  ctx.fillText('中文姓名', X((xs[1] + xs[2]) / 2), X(hy));
+  ctx.fillText('英文名字', X((xs[2] + xs[3]) / 2), X(hy));
+  ctx.fillText('備註', X((xs[3 + n] + R) / 2), X(hy));
+  // assignment headers
+  hw.forEach((h, i) => {
+    const x0 = xs[3 + i], cx = X(x0 + colW / 2), mw = X(colW - 2);
+    let y = T + 3.6;
+    if (h.cat) {
+      f(2.9, 700); const tw = ctx.measureText(h.cat).width / k + 3.4, cc = CATCOL[h.cat];
+      ctx.fillStyle = col && cc ? '#fff' : '#fff'; ctx.strokeStyle = col && cc ? cc[1] : '#555'; ctx.lineWidth = X(0.22);
+      rr(ctx, cx - X(tw / 2), X(y - 2.2), X(tw), X(4.4), X(2.2)); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col && cc ? cc[1] : INK; ctx.textAlign = 'center'; ctx.fillText(h.cat, cx, X(y + .1)); y += 5.6;
+    } else y += 0.6;
+    if (h.detail) { f(3); ctx.fillStyle = INK; const ls = wrap(ctx, h.detail, mw, h.cat ? 4 : 5); ls.forEach((l, j) => ctx.fillText(l, cx, X(y + j * 3.7))); }
+    if (h.date) { f(3.4, 600); ctx.fillStyle = INK; ctx.fillText(md(h.date), cx, X(T + split + (headH - split) / 2)); }
+  });
+  // rows
+  const fs = Math.min(3.9, rh * 0.5);
+  let num = 0;
+  for (let r = 0; r < rows; r++) {
+    const y = H0 + r * rh + rh / 2;
+    if (sample && r === 0) {
+      f(fs * .92, 700); ctx.fillStyle = col ? '#6B4A00' : '#555'; ctx.textAlign = 'center';
+      ctx.fillText('例', X(L + 4.5), X(y)); ctx.textAlign = 'left';
+      ctx.fillText('範例', X(xs[1] + 2), X(y)); ctx.fillText('Sample', X(xs[2] + 2), X(y));
+      ['y', 'n', 'd', 'l', 'y'].slice(0, n).forEach((m, i) => mark(ctx, X, m, xs[3 + i] + colW / 2, y, Math.min(rh * .8, 6.2), col));
+      f(fs * .8); ctx.fillStyle = '#6A5D69'; ctx.textAlign = 'left';
+      fit(ctx, '示範寫法', X(xs[3 + n] + 2), X(y), X(note - 3), fs * .8, f);
+      continue;
+    }
+    const s = c.students[num]; num++;
+    f(fs); ctx.fillStyle = '#6A5D69'; ctx.textAlign = 'center'; ctx.fillText(String(num), X(L + 4.5), X(y));
+    if (s) {
+      ctx.fillStyle = INK; ctx.textAlign = 'left';
+      fit(ctx, s.zh, X(xs[1] + 2), X(y), X(fixed[1] - 3), fs, f);
+      fit(ctx, s.en, X(xs[2] + 2), X(y), X(fixed[2] - 3), fs, f);
+    }
+  }
+  // footer blocks
+  if (footer) {
+    const fy = tB + 4, bh = 13.5;
+    let x = L;
+    if (c.legend) {
+      const w = 62;
+      ctx.fillStyle = col ? '#F6F2F8' : '#fff'; ctx.strokeStyle = col ? '#D9CDE3' : '#999'; ctx.lineWidth = X(0.25);
+      rr(ctx, X(x), X(fy), X(w), X(bh), X(2)); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK; f(2.9, 700); ctx.textAlign = 'left'; ctx.fillText('記號說明', X(x + 3), X(fy + 3.6));
+      [['y', '已交'], ['n', '未交'], ['d', '補交'], ['l', '請假']].forEach(([m, t], i) => {
+        const ix = x + 2.5 + i * 14.6; mark(ctx, X, m, ix + 3.2, fy + 9.2, 3.3, col);
+        f(2.9); ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.fillText(t, X(ix + 7.2), X(fy + 9.3));
+      });
+      x += w + 4;
+    }
+    if (showRules) {
+      const rs = c.rules.slice(0, 4);
+      f(2.9, 700); ctx.fillStyle = INK; ctx.textAlign = 'left';
+      const lw = 25; ctx.fillText('Homework', X(x), X(fy + 4.4)); ctx.fillText('Rules', X(x), X(fy + 8.4));
+      x += lw - 4;
+      const gap = 3, bw = (R - x - gap * (rs.length - 1)) / rs.length;
+      const tones = col ? [['#EEF6F3', '#2e7d6b'], ['#FDF1D4', '#8a5a00'], ['#FDE4E0', '#963A36'], ['#EFE8F6', '#4A3470']] : [['#fff', '#222']];
+      rs.forEach((r, i) => {
+        const bx = x + i * (bw + gap), [bg, ink] = tones[Math.min(i, tones.length - 1)];
+        ctx.fillStyle = bg; ctx.strokeStyle = col ? bg : '#999'; ctx.lineWidth = X(0.25);
+        rr(ctx, X(bx), X(fy), X(bw), X(bh), X(2)); ctx.fill(); if (!col) ctx.stroke();
+        if (col) { ctx.fillStyle = ink; rr(ctx, X(bx), X(fy), X(1.2), X(bh), X(.6)); ctx.fill(); }
+        ctx.textAlign = 'left'; ctx.fillStyle = ink; f(3, 700);
+        fit(ctx, r.t || '', X(bx + 3), X(fy + 3.8), X(bw - 5), 3, (m, w) => f(m, 700));
+        ctx.fillStyle = INK; f(2.9);
+        const ls = wrap(ctx, r.d || '', X(bw - 5), 2); ls.forEach((l, j) => ctx.fillText(l, X(bx + 3), X(fy + 8 + j * 3.4)));
+      });
+    }
+  }
+  ctx.restore();
+}
+function fit(ctx, t, x, y, maxW, fs, f){
+  if (!t) return; let s = fs;
+  f(s); while (ctx.measureText(t).width > maxW && s > 2.2) { s -= 0.2; f(s); }
+  ctx.fillText(t, x, y); f(fs);
+}
+
+const cv = $('#cv');
+function preview(){
+  const r = cv.getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1);
+  if (!r.width) return;
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.width * d * 210 / 297);
+  const c = cls(), np = pages(c); if (pv >= np) pv = np - 1;
+  drawSheet(cv.getContext('2d'), cv.width, c, pv);
+  $('#pg').innerHTML = np > 1 ? '作業超過一頁，預覽第幾頁：' + Array.from({ length: np }, (_, i) => `<button type="button" data-pv="${i}" aria-current="${i === pv}">${i + 1}</button>`).join('') : '';
+}
+function rulesList(){
+  const c = cls();
+  $('#rl').innerHTML = c.rules.map((r, i) => `<div class="rr"><input class="rt" data-rf="t" data-ri="${i}" maxlength="20" value="${esc(r.t)}" placeholder="標題，例如 第 1 次未交" aria-label="規則標題"><button type="button" data-rrm="${i}" aria-label="刪除這條規則">×</button><input class="rd" data-rf="d" data-ri="${i}" maxlength="40" value="${esc(r.d)}" placeholder="內容，例如 一項扣 5 分" aria-label="規則內容"></div>`).join('');
+  $('#addRule').disabled = c.rules.length >= 4;
+}
+function hwList(){
+  const c = cls();
+  $('#hwl').innerHTML = c.hw.map((h, i) => `<div class="hr ${catCls(h.cat)}">
+    <span class="n">第 ${i + 1} 欄</span>
+    <select data-i="${i}" data-f="cat" aria-label="類別">${[...CATS, ''].map(k => `<option value="${esc(k)}"${k === h.cat ? ' selected' : ''}>${k || '其他'}</option>`).join('')}</select>
+    <input class="d" data-i="${i}" data-f="detail" maxlength="40" value="${esc(h.detail)}" placeholder="細項，例如 L1Ch.1 Voc." aria-label="細項">
+    <button type="button" class="x" data-rm="${i}" aria-label="刪除這項作業">×</button>
+    <input class="t" type="date" data-i="${i}" data-f="date" value="${esc(h.date)}" aria-label="日期（可空白）">
+    <span class="mv"><button type="button" data-mv="${i}" data-d="-1" aria-label="往前移"${i ? '' : ' disabled'}>↑</button><button type="button" data-mv="${i}" data-d="1" aria-label="往後移"${i < c.hw.length - 1 ? '' : ' disabled'}>↓</button></span>
+  </div>`).join('');
+}
+const ro = new ResizeObserver(preview); ro.observe(cv);
+let zf = 1;
+function zdraw(){
+  const z = $('#zoom'); if (z.hidden) return;
+  const c = cls(), np = pages(c); if (pv >= np) pv = np - 1;
+  const box = $('#zs'), d = Math.min(2, devicePixelRatio || 1);
+  const cs = getComputedStyle(box), inner = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const w = Math.round(Math.max(320, Math.min(inner, 1800) * zf));
+  const zc = $('#zc'); zc.style.width = w + 'px'; zc.style.height = Math.round(w * 210 / 297) + 'px';
+  zc.width = Math.round(w * d); zc.height = Math.round(w * d * 210 / 297);
+  drawSheet(zc.getContext('2d'), zc.width, c, pv);
+  $('#zti').textContent = `${label(c)} 列印預覽`;
+  $('#zpg').innerHTML = np > 1 ? Array.from({ length: np }, (_, i) => `<button type="button" data-zpv="${i}" aria-pressed="${i === pv}">第 ${i + 1} 頁</button>`).join(' ') : '';
+  $('#zg').querySelectorAll('[data-z]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.z === zf)));
+}
+const zro = new ResizeObserver(zdraw); zro.observe($('#zs'));
+function zopen(){ $('#zoom').hidden = false; document.body.style.overflow = 'hidden'; zdraw(); $('#zclose').focus(); }
+function zclose(){ $('#zoom').hidden = true; document.body.style.overflow = ''; $('#zoomB').focus(); }
+$('#pvbox').addEventListener('click', e => { if (!e.target.closest('#zoomB')) zopen(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#zoom').hidden) zclose(); });
+document.fonts && Promise.all([document.fonts.load(`500 20px "Noto Sans TC"`, '作業檢查表'), document.fonts.load(`700 20px "Plus Jakarta Sans"`, 'Homework'), document.fonts.load(`400 20px "Plus Jakarta Sans"`, 'Homework')]).then(preview, () => {});
+
+/* ---------- form ---------- */
+function fill(){
+  const c = cls(); curId = c.id; LS.set('hwp-cur', c.id);
+  $('#f-name').value = c.name; $('#f-code').value = c.code; hwList();$('#f-teacher').value = c.teacher; $('#f-level').value = c.level;
+  $('#f-list').value = c.students.map(s => (s.zh + ' ' + s.en).trim()).join('\n');
+  $('#f-cols').value = c.cols; $('#f-extra').value = c.extra;
+  $('#f-legend').checked = c.legend; $('#f-rules').checked = c.showRules; $('#f-sample').checked = c.sample; $('#f-style').value = c.style; rulesList();
+  $('#ex').innerHTML = c.example ? '<b>範例</b>可以直接改成自己的班，或按上面的「+ 新增班級」開一個空白的。' : (mode === 'cloud' ? '會自動儲存，所有老師都看得到。' : '目前只存在這台電腦的瀏覽器。');
+  const db = $('#delCls'); db.textContent = '刪除這個班級'; delete db.dataset.sure; db.hidden = S.classes.length < 2;
+  tabs(); count(); preview();
+}
+function tabs(){
+  const c = cls();
+  $('#tabs').innerHTML = S.classes.map(k => { const sub = [k.code && k.name, k.teacher].filter(Boolean).join(' · '); return `<button data-cls="${esc(k.id)}" aria-current="${k.id === c.id}">${esc(label(k))}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`; }).join('') + `<button class="add" id="addCls">+ 新增班級</button>`;
+}
+function count(){ const c = cls(); $('#cnt').textContent = `共 ${c.students.length} 位學生，表格共 ${c.students.length + (+c.extra || 0)} 列。可以直接從 Excel 複製「中文姓名、英文名字」兩欄貼上，座號依順序自動編。`; }
+
+$('#form').addEventListener('input', e => {
+  const c = cls(), t = e.target;
+  if (t.dataset.rf) { const r = c.rules[+t.dataset.ri]; if (r) { r[t.dataset.rf] = t.value; touch(); preview(); } return; }
+  if (t.dataset.f) {
+    const h = c.hw[+t.dataset.i]; if (!h) return;
+    h[t.dataset.f] = t.dataset.f === 'detail' ? t.value.trim() : t.value;
+    if (t.dataset.f === 'cat') t.closest('.hr').className = 'hr ' + catCls(t.value);
+    touch(); preview(); return;
+  }
+  if (t.id === 'f-name') c.name = t.value.trim();
+  if (t.id === 'f-code') c.code = t.value.trim();
+  if (t.id === 'f-teacher') c.teacher = t.value.trim();
+  if (t.id === 'f-level') c.level = t.value.trim();
+  if (t.id === 'f-list') c.students = parse(t.value);
+  if (t.id === 'f-cols') c.cols = Math.max(4, Math.min(16, +t.value || 10));
+  if (t.id === 'f-extra') c.extra = Math.max(0, Math.min(30, +t.value || 0));
+  if (t.id === 'f-legend') c.legend = t.checked;
+  if (t.id === 'f-rules') c.showRules = t.checked;
+  if (t.id === 'f-sample') c.sample = t.checked;
+  if (t.id === 'f-style') c.style = t.value;
+  c.example = c.example && t.id !== 'f-list' && t.id !== 'f-code' ? c.example : false;
+  touch(); tabs(); count(); preview();
+});
+$('#form').addEventListener('submit', e => e.preventDefault());
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.cls) { curId = t.dataset.cls; pv = 0; fill(); return; }
+  if (t.id === 'zoomB') { zopen(); return; }
+  if (t.id === 'zclose') { zclose(); return; }
+  if (t.dataset.z) { zf = +t.dataset.z; zdraw(); return; }
+  if (t.dataset.zpv) { pv = +t.dataset.zpv; zdraw(); preview(); return; }
+  if (t.dataset.pv) { pv = +t.dataset.pv; preview(); return; }
+  const c = cls();
+  if (t.dataset.addhw !== undefined) {
+    c.hw.push({ id: 'h' + Math.random().toString(36).slice(2, 8), cat: t.dataset.addhw, detail: '', date: '' });
+    pv = pages(c) - 1; touch(); hwList(); preview();
+    const ins = $('#hwl').querySelectorAll('.d'); ins[ins.length - 1].focus(); return;
+  }
+  if (t.dataset.rrm) { c.rules.splice(+t.dataset.rrm, 1); touch(); rulesList(); preview(); return; }
+  if (t.id === 'addRule') { if (c.rules.length < 4) c.rules.push({ t: '', d: '' }); touch(); rulesList(); preview(); $('#rl').querySelectorAll('.rt')[c.rules.length - 1]?.focus(); return; }
+  if (t.id === 'resetRule') { c.rules = RULES(); touch(); rulesList(); preview(); return; }
+  if (t.dataset.rm) { c.hw.splice(+t.dataset.rm, 1); touch(); hwList(); preview(); return; }
+  if (t.dataset.mv) { const i = +t.dataset.mv, j = i + +t.dataset.d; if (j < 0 || j >= c.hw.length) return; [c.hw[i], c.hw[j]] = [c.hw[j], c.hw[i]]; touch(); hwList(); preview(); $(`[data-mv="${j}"][data-d="${t.dataset.d}"]`)?.focus(); return; }
+  if (t.id === 'addCls') { const c = blank(); S.classes.push(c); curId = c.id; touch(); fill(); $('#f-code').focus(); return; }
+  if (t.id === 'delCls') {
+    if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = '再按一次確認刪除'; return; }
+    remove(curId); S.classes = S.classes.filter(c => c.id !== curId); if (!S.classes.length) S.classes.push(EXAMPLE()); curId = S.classes[0].id; fill(); return;
+  }
+  if (t.id === 'printB') return exportPdf([cls()], t, true);
+  if (t.id === 'pdf1') return exportPdf([cls()], t);
+  if (t.id === 'pdfAll') return exportPdf(S.classes, t);
+});
+
+/* ---------- saving (Firestore: homeworkSheets/{classId}) ---------- */
+const COL = 'homeworkSheets';
+function touch(){
+  const c = cls(); if (!c) return;
+  if (mode !== 'cloud') { LS.set('hwp-local', JSON.stringify(S.classes)); status(); return; }
+  if (c.id === 'example') { c.id = uid(); c.example = false; curId = c.id; tabs(); }
+  pending.add(c.id); status();
+  clearTimeout(saveTimer); saveTimer = setTimeout(flush, 1200);
+}
+async function flush(){
+  if (mode !== 'cloud' || !pending.size) return;
+  const ids = [...pending]; pending.clear(); status('儲存中…');
+  try {
+    for (const id of ids) {
+      const c = S.classes.find(k => k.id === id); if (!c) continue;
+      const { id: _, example, ...data } = c;
+      await F.setDoc(F.doc(fdb, COL, id), { ...data, owner: c.owner || user.email, updatedBy: user.email, updatedAt: F.serverTimestamp() });
+    }
+    status();
+  } catch(e) { ids.forEach(i => pending.add(i)); status(e && e.code === 'permission-denied' ? '沒有寫入權限（請管理員更新 Firestore 規則）' : '儲存失敗，稍後會再試'); saveTimer = setTimeout(flush, 8000); }
+}
+async function remove(id){
+  pending.delete(id);
+  if (mode !== 'cloud') { LS.set('hwp-local', JSON.stringify(S.classes.filter(k => k.id !== id))); return; }
+  if (id !== 'example') { try { await F.deleteDoc(F.doc(fdb, COL, id)); } catch(e) { status('刪除失敗：' + (e.code || '')); } }
+}
+function status(msg){
+  $('#st').textContent = msg || ({ wait: '連線中…', cloud: (pending.size ? '有變更，準備儲存…' : '已同步') + (user ? ' · ' + user.email : ''), local: '只存在這台瀏覽器', out: '請先登入' }[mode]);
+}
+addEventListener('pagehide', () => { if (pending.size) flush(); });
+addEventListener('beforeunload', e => { if (pending.size) { flush(); e.preventDefault(); } });
+
+/* ---------- PDF ---------- */
+let libs = null;
+const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+async function exportPdf(list, btn, print){
+  const msg = $('#msg');
+  const win = print ? window.open('', '_blank') : null;
+  const old = btn.textContent; btn.disabled = true; btn.textContent = '產生中…';
+  try {
+    libs = libs || load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    await libs; await (document.fonts ? document.fonts.ready : 0);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+    const W = 3508, c = document.createElement('canvas'); c.width = W; c.height = Math.round(W * 210 / 297);
+    let first = true;
+    for (const k of list) for (let p = 0; p < pages(k); p++) {
+      if (!first) pdf.addPage(); first = false;
+      drawSheet(c.getContext('2d'), W, k, p);
+      pdf.addImage(c.toDataURL('image/png'), 'PNG', 0, 0, 297, 210, undefined, 'FAST');
+    }
+    const name = list.length === 1 ? `${label(list[0])} 作業檢查表.pdf` : '全部班級 作業檢查表.pdf';
+    const url = URL.createObjectURL(pdf.output('blob'));
+    if (win) { win.location.href = url; msg.textContent = 'PDF 已在新分頁打開，按列印即可。'; }
+    else { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = '已下載，打開後列印即可。'; }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch(e) { if (win) win.close(); msg.textContent = '產生 PDF 失敗，請再試一次。'; }
+  btn.disabled = false; btn.textContent = old;
+}
+
+/* ---------- start ---------- */
+{ const d = new Date(); $('#today').textContent = `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`; }
+S.classes = [EXAMPLE()];
+fill(); status();
+const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const FB_CFG = { apiKey: 'AIzaSyC5GNJesCUvc5ro3ZEnOUuHD3RHRc7NmfE', authDomain: 'aplus-english-perf.firebaseapp.com', projectId: 'aplus-english-perf' };
+let Au = null, auth = null;
+function startLocal(){
+  mode = 'local';
+  try { const l = JSON.parse(LS.get('hwp-local') || 'null'); if (Array.isArray(l) && l.length) S.classes = l.map(norm); } catch(e){}
+  fill(); status();
+}
+$('#localB').addEventListener('click', () => { $('#gate').hidden = true; startLocal(); });
+$('#loginB').addEventListener('click', async () => {
+  if (!Au) return;
+  $('#gmsg').textContent = '登入中…';
+  try { const p = new Au.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await Au.signInWithPopup(auth, p); $('#gmsg').textContent = ''; }
+  catch(e) { $('#gmsg').textContent = e.code === 'auth/unauthorized-domain' ? '這個網址還沒被平台允許登入，請管理員在 Firebase 加入這個網域。可以先按「先不登入」使用。' : e.code === 'auth/popup-closed-by-user' ? '登入視窗被關掉了，請再按一次。' : '登入失敗：' + (e.code || e.message); }
+});
+(async () => {
+  let cfg, onPlatform = false;
+  try { const r = await fetch('/__/firebase/init.json'); if (r.ok) { cfg = await r.json(); onPlatform = true; } } catch(e) {}
+  cfg = cfg || FB_CFG;
+  let A, Fs;
+  try { [A, Au, Fs] = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js'), import(V + 'firebase-firestore.js')]); }
+  catch(e) { return startLocal(); }
+  F = Fs;
+  const app = A.getApps().length ? A.getApp() : A.initializeApp(cfg);
+  fdb = Fs.getFirestore(app); auth = Au.getAuth(app);
+  let unsub = null;
+  Au.onAuthStateChanged(auth, u => {
+    user = u; if (unsub) { unsub(); unsub = null; }
+    if (!u) {
+      if (mode === 'local') return;
+      mode = 'out'; $('#gate').hidden = false; $('#goP').hidden = !onPlatform; $('#loginB').hidden = onPlatform; status(); return;
+    }
+    $('#gate').hidden = true; mode = 'cloud'; status();
+    unsub = Fs.onSnapshot(Fs.collection(fdb, COL), snap => {
+      const editing = document.activeElement && $('#form').contains(document.activeElement);
+      const remote = snap.docs.map(d => norm({ ...d.data(), id: d.id }));
+      const keep = S.classes.filter(k => pending.has(k.id) || (editing && k.id === curId));
+      const merged = remote.map(r => keep.find(k => k.id === r.id) || r);
+      for (const k of keep) if (!merged.some(m => m.id === k.id)) merged.push(k);
+      merged.sort((a, b) => (b.owner === u.email) - (a.owner === u.email) || label(a).localeCompare(label(b)));
+      S.classes = merged.length ? merged : [EXAMPLE()];
+      if (editing && keep.some(k => k.id === curId)) { tabs(); } else fill();
+      status();
+    }, e => status(e.code === 'permission-denied' ? '沒有讀取權限（請管理員更新 Firestore 規則）' : '連線失敗，請重新整理'));
+  });
+})();
+}
+</script>
+</body>
+</html>
